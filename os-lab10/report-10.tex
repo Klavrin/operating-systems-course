@@ -1,0 +1,327 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[left=2cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=4pt}
+
+\definecolor{codebackground}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{terminalgreen}{HTML}{166534}
+\definecolor{terminalbackground}{HTML}{F3F8F4}
+\definecolor{headingblue}{HTML}{1E3A5F}
+\definecolor{commentgrey}{HTML}{6B7280}
+\definecolor{stringred}{HTML}{9F1239}
+
+\titleformat{\section}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {\thesection}{0.8em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Operating Systems}}
+\fancyhead[R]{\small Laboratory Work No. 10}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\lstdefinestyle{code}{
+  language=C,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  keywordstyle=\color{headingblue}\bfseries,
+  commentstyle=\color{commentgrey}\itshape,
+  stringstyle=\color{stringred},
+  backgroundcolor=\color{codebackground},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{commentgrey},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=0.6cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+\lstdefinestyle{terminal}{
+  language={},
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{terminalbackground},
+  frame=single,
+  rulecolor=\color{terminalgreen},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=8,
+  xleftmargin=0.25cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+% \shot{n}{caption} -- includes screenshots/sc-n.png (or sc-n.png next to this file)
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/sc-#1.png}
+      {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{screenshots/sc-#1}}
+      {\IfFileExists{sc-#1.png}
+        {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{sc-#1}}
+        {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\color{red}\bfseries missing sc-#1.png}}}}
+    \caption{#2}
+    \label{fig:sc-#1}
+  \end{figure}}
+
+% \val{...} -- a value that must match the screenshots (now plain text).
+\newcommand{\val}[1]{#1}
+
+% \qa{number}{question} -- the answer follows as a normal paragraph
+\newcommand{\qa}[2]{%
+  \par\needspace{5\baselineskip}\medskip
+  \noindent\textbf{#1.~#2}\par\smallskip\noindent}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \includegraphics[width=3.4cm]{LOGO_UTM.png}\par
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{14}{17}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Sergiu Gherasim, FAF-242\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{36}{40}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{20}{24}\selectfont Laboratory Work No. 10\par}
+    {\bfseries\itshape\fontsize{20}{24}\selectfont Operating Systems\par}
+
+    \vspace{1cm}
+    {\fontsize{20}{25}\selectfont Topic: Add a System Call, trace (xv6)\par}
+    \vspace{0.2cm}
+    {\fontsize{15}{19}\selectfont Following one number from a user program into the xv6 kernel\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{15}{18}\selectfont Checked by:}\par
+    \textbf{Patricia Rei\c{t}man}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{14}{17}\selectfont Chi\c{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+In Lab 9 I watched the door between a program and the Linux kernel with \texttt{strace}. In this laboratory work I build such a door tool myself, inside the kernel of xv6, the small teaching operating system for RISC-V. I add a new system call, \texttt{trace}, that gives a process a \emph{mask}: after that, the kernel prints one line for every system call of that process whose number is selected by the mask, together with the process id and the return value. A user program \texttt{trace mask command} sets the mask on itself and then becomes the command with \texttt{exec}, so the mask stays with it.
+
+The work follows one number, 23, from the user program down to a function in the kernel: the number in \texttt{kernel/syscall.h}, the declaration and the \texttt{ecall} stub on the user side, and on the kernel side a field in \texttt{struct proc}, the handler \texttt{sys\_trace}, the dispatch table, a table of names, the print and the inheritance of the mask in \texttt{fork}. Everything was built in my \texttt{\textasciitilde/xv6-riscv} tree in the Debian 13 virtual machine (UTM) and run with \texttt{make qemu}. The submitted files are \texttt{trace.c} and \texttt{kernel-changes.diff} (all changes in the kernel and in the user headers).
+
+\shot{1}{trace 32 grep hello README and trace with all bits on, running inside xv6}
+
+\newpage
+\section{Short Theory}
+
+\subsection{The Path of a System Call in xv6}
+
+A user program calls a stub such as \texttt{trace()}. The stub is generated from \texttt{user/usys.pl} and has three instructions: \texttt{li a7, SYS\_trace}, \texttt{ecall}, \texttt{ret}. The number goes into register \texttt{a7}, the first argument into \texttt{a0}. \texttt{ecall} switches the CPU to supervisor mode and jumps through the trampoline to \texttt{usertrap}, which calls \texttt{syscall()} in \texttt{kernel/syscall.c}. This function reads the number from \texttt{p->trapframe->a7}, calls \texttt{syscalls[num]()} from a table of function pointers and stores the result in \texttt{p->trapframe->a0}, which becomes the return value in the user program.
+
+\subsection{The Mask}
+
+The mask is an integer read in binary: bit $N$ on means ``print the calls with number $N$''. A call is printed when \texttt{(mask >> num) \& 1} is true. For example $32 = 2^5$ selects \texttt{SYS\_read} (5), $2 = 2^1$ selects \texttt{fork} and $65536 = 2^{16}$ selects \texttt{write}. The mask is stored in the \texttt{struct proc} of each process, and \texttt{fork} copies it to the child, exactly as \texttt{strace -f} follows children.
+
+\newpage
+\section{Part 1. The Number and the User Side}
+
+Five small edits make the call visible to user programs. The number comes first. In our tree 22 is already \texttt{sync}, and the kernel print function is \texttt{printk}, so the new call gets number 23.
+
+\begin{lstlisting}[style=terminal,caption={Edits of Part 1 (the complete diff is in kernel-changes.diff)}]
+kernel/syscall.h   #define SYS_trace 23
+user/user.h        int trace(int);
+user/usys.pl       entry("trace");
+Makefile           UPROGS: add  $U/_trace\
+\end{lstlisting}
+
+\lstinputlisting[style=code,caption={user/trace.c}]{trace.c}
+
+The program checks its arguments, calls \texttt{trace(atoi(argv[1]))} and then \texttt{exec}s the command. Because \texttt{exec} keeps the process (same \texttt{struct proc}), the mask survives and the command runs with it.
+
+\section{Part 2. The Kernel Side}
+
+\begin{lstlisting}[style=code,caption={The kernel changes of Part 2}]
+// kernel/proc.h, in struct proc, after name:
+  int trace_mask;              // new: which calls to print
+
+// kernel/sysproc.c, at the end:
+uint64
+sys_trace(void)
+{
+  int mask;
+  argint(0, &mask);
+  myproc()->trace_mask = mask;
+  return 0;
+}
+
+// kernel/syscall.c: extern uint64 sys_trace(void);
+//   and in the table:  [SYS_trace] = sys_trace,
+// the table of names above syscall(), then in syscall():
+    p->trapframe->a0 = syscalls[num]();
+    if ((p->trace_mask >> num) & 1)
+      printk("%d: syscall %s -> %ld\n",
+             p->pid, syscallnames[num], p->trapframe->a0);
+
+// kernel/proc.c, in fork(), after safestrcpy(np->name, ...):
+  np->trace_mask = p->trace_mask;
+\end{lstlisting}
+
+The print is placed \emph{after} the call, so the return value is already in \texttt{a0}. The result of the check, run inside xv6 (the pid can differ between runs):
+
+\begin{lstlisting}[style=terminal,caption={Check 2: trace works}]
+$ make qemu
+...
+init: starting sh
+$ trace 32 grep hello README
+3: syscall read -> 1023
+3: syscall read -> 965
+3: syscall read -> 453
+3: syscall read -> 0
+\end{lstlisting}
+
+The numbers are exactly the expected ones: $1023 + 965 + 453 = 2441$, the size of \texttt{README}, read in three pieces, and then 0 for the end of the file. \texttt{grep} calls \texttt{read} with a 1024-byte buffer, hence the pieces of 1023 and 965 (the \texttt{grep} buffer keeps a byte for the end of a line).
+
+\newpage
+\section{Part 3. Playing with the Mask}
+
+\subsection{All the Calls}
+
+With the mask 2147483647 ($2^{31}-1$, all bits on) every call of \texttt{grep} is printed:
+
+\begin{lstlisting}[style=terminal,caption={trace 2147483647 grep hello README}]
+$ trace 2147483647 grep hello README
+4: syscall trace -> 0
+4: syscall exec -> 3
+4: syscall open -> 3
+4: syscall read -> 1023
+4: syscall read -> 965
+4: syscall read -> 453
+4: syscall read -> 0
+4: syscall close -> 0
+\end{lstlisting}
+
+The first line is the \texttt{trace} call itself (it sets the mask and returns 0), then \texttt{exec} of \texttt{grep} (it returns 3, the value of \texttt{argc}), \texttt{open} of \texttt{README} (descriptor 3), the four reads and \texttt{close}. The matching line \texttt{hello} is not shown here: \texttt{grep} found no match, so it printed nothing and made no \texttt{write}.
+
+\subsection{Only fork}
+
+\begin{lstlisting}[style=terminal,caption={trace 2 usertests forkforkfork (beginning and end)}]
+$ trace 2 usertests forkforkfork
+usertests starting
+test forkforkfork: 3: syscall fork -> 4
+4: syscall fork -> 5
+5: syscall fork -> 6
+5: syscall fork -> 7
+...
+6: syscall fork -> -1
+OK
+ALL TESTS PASSED
+\end{lstlisting}
+
+\shot{2}{Only fork calls are traced: the pids 3, 4, 5, 6 and 7 print lines, and at the end fork returns -1}
+
+\subsection{Only write, and open with close}
+
+\begin{lstlisting}[style=terminal,caption={Masks 65536 and 2129920}]
+$ trace 65536 echo hi
+hi3: syscall write -> 2
+
+3: syscall write -> 1
+$ trace 2129920 grep hello README
+4: syscall open -> 3
+4: syscall close -> 0
+\end{lstlisting}
+
+\shot{3}{trace 65536 echo hi and trace 2129920 grep hello README}
+
+\qa{Observe 1}{In trace 32 grep hello README why do you see only read, and not open or close?}
+The mask 32 is $2^5$: only bit 5 is on, and 5 is the number of \texttt{SYS\_read}. The kernel prints a line only when \texttt{(trace\_mask >> num) \& 1} is true, so \texttt{open} (15) and \texttt{close} (21) are made by \texttt{grep} but are filtered out. With all bits on (mask 2147483647, Figure~\ref{fig:sc-1}) they appear.
+
+\qa{Observe 2}{In forkforkfork, three different pids print lines. Which line of code from Part 2 makes that possible?}
+The line in \texttt{fork()} in \texttt{kernel/proc.c}: \texttt{np->trace\_mask = p->trace\_mask;} (step 2.5). Every new child copies the mask of its parent, so the children, the grandchildren and so on all print their own \texttt{fork} calls. In my run the pids 3, 4, 5, 6 and 7 print lines (Figure~\ref{fig:sc-2}). Without this line only the first process (the one that called \texttt{trace}) would be traced.
+
+\qa{Observe 3}{In trace 65536 echo hi the trace line is printed between ``hi'' and the new line. Why? How many times does echo call write?}
+\texttt{echo} calls \texttt{write} \textbf{twice}: once with the text \texttt{hi} (2 bytes, return value 2) and once with the newline character (1 byte, return value 1). The kernel prints the trace line \emph{after} each call has run. After the first \texttt{write} the text \texttt{hi} is already on the console, so the trace line \texttt{3: syscall write -> 2} follows right after it on the same line; then the second \texttt{write} sends the newline (the empty line) and its trace line \texttt{3: syscall write -> 1} follows.
+
+\qa{Observe 4}{Which mask traces both open (15) and close (21), and nothing else?}
+Bits 15 and 21 must be on and all others off: $2^{15} + 2^{21} = 32768 + 2097152 = \textbf{2129920}$. Checked with \texttt{trace 2129920 grep hello README}, which printed only the \texttt{open -> 3} and \texttt{close -> 0} lines (Figure~\ref{fig:sc-3}).
+
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+In this laboratory work I added my first system call to the xv6 kernel. The number 23 travelled the whole path: \texttt{kernel/syscall.h} gave it a name, the stub generated by \texttt{usys.pl} put it into \texttt{a7} and executed \texttt{ecall}, \texttt{syscall()} used it as an index in the table of function pointers, and \texttt{sys\_trace} stored the mask in the \texttt{struct proc} of the caller. With a table of names and two lines placed after the call, the kernel prints the process id, the name and the return value of every selected call, which is exactly what \texttt{strace} showed in Lab 9, but now implemented by me inside the kernel.
+
+The experiments showed how the mask works as a set of bits: 32 selects \texttt{read}, 2 selects \texttt{fork}, 65536 selects \texttt{write} and 2129920 selects \texttt{open} and \texttt{close}. The one line that copies the mask in \texttt{fork} makes the tracing follow all descendants, and the trace of \texttt{echo hi} showed that a trace line is printed after the call has finished, which is why it appears between the two \texttt{write} calls.
+
+\end{document}
