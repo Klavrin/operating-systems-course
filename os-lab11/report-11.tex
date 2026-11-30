@@ -1,0 +1,370 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[left=2cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=4pt}
+
+\definecolor{codebackground}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{terminalgreen}{HTML}{166534}
+\definecolor{terminalbackground}{HTML}{F3F8F4}
+\definecolor{headingblue}{HTML}{1E3A5F}
+\definecolor{commentgrey}{HTML}{6B7280}
+\definecolor{stringred}{HTML}{9F1239}
+
+\titleformat{\section}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {\thesection}{0.8em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Operating Systems}}
+\fancyhead[R]{\small Laboratory Work No. 11}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\lstdefinestyle{code}{
+  language=C,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  keywordstyle=\color{headingblue}\bfseries,
+  commentstyle=\color{commentgrey}\itshape,
+  stringstyle=\color{stringred},
+  backgroundcolor=\color{codebackground},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{commentgrey},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=0.6cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+\lstdefinestyle{terminal}{
+  language={},
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{terminalbackground},
+  frame=single,
+  rulecolor=\color{terminalgreen},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=8,
+  xleftmargin=0.25cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+% \shot{n}{caption} -- includes screenshots/sc-n.png (or sc-n.png next to this file)
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/sc-#1.png}
+      {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{screenshots/sc-#1}}
+      {\IfFileExists{sc-#1.png}
+        {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{sc-#1}}
+        {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\color{red}\bfseries missing sc-#1.png}}}}
+    \caption{#2}
+    \label{fig:sc-#1}
+  \end{figure}}
+
+% \val{...} -- a value that must match the screenshots (now plain text).
+\newcommand{\val}[1]{#1}
+
+% \qa{number}{question} -- the answer follows as a normal paragraph
+\newcommand{\qa}[2]{%
+  \par\needspace{5\baselineskip}\medskip
+  \noindent\textbf{#1.~#2}\par\smallskip\noindent}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \includegraphics[width=3.4cm]{LOGO_UTM.png}\par
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{14}{17}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Sergiu Gherasim, FAF-242\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{36}{40}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{20}{24}\selectfont Laboratory Work No. 11\par}
+    {\bfseries\itshape\fontsize{20}{24}\selectfont Operating Systems\par}
+
+    \vspace{1cm}
+    {\fontsize{20}{25}\selectfont Topic: The Race and the Semaphore\par}
+    \vspace{0.2cm}
+    {\fontsize{15}{19}\selectfont Mutex, semaphore as a lock, a signal and a counter (Linux, pthreads)\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{15}{18}\selectfont Checked by:}\par
+    \textbf{Patricia Rei\c{t}man}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{14}{17}\selectfont Chi\c{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Two threads that touch the same variable at the same time lose work. The purpose of this laboratory work is to \emph{see} that happen and then to fix it. First I wrote a program in which two threads add one million times to the same counter without any protection and observed that the answer is never the expected 2\,000\,000. Then I protected the counter with a mutex and with a semaphore that starts at 1. Finally I used the same kind of semaphore in two other ways: as a signal that forces an \emph{order} between two threads (it starts at 0), and as a \emph{counter} of free resources (a parking lot with three places and six cars).
+
+All programs are in C with POSIX threads, compiled with \texttt{gcc -Wall -pthread} and without \texttt{-O2}, because the optimizer would hide the race. They were run on Debian 13 (\texttt{aarch64}) in a UTM virtual machine, as the normal user \texttt{sergiu}. The submitted files are \texttt{race.c}, \texttt{mutex.c}, \texttt{sem.c}, \texttt{order.c}, \texttt{parking.c}, the optional \texttt{atomic.c} and a small \texttt{Makefile}.
+
+\shot{1}{The race: three runs of race, none gives 2 000 000}
+
+\newpage
+\section{Short Theory}
+
+\subsection{Race Condition and Critical Section}
+
+A \emph{race condition} appears when the result of a program depends on the exact order in which threads are interleaved. The code that touches the shared data is the \emph{critical section}; to be correct, only one thread may be inside it at a time (mutual exclusion). A \emph{mutex} gives exactly this: \texttt{pthread\_mutex\_lock} blocks while someone else holds the lock, and \texttt{pthread\_mutex\_unlock} lets the next thread in.
+
+\subsection{Semaphores}
+
+A semaphore is a non-negative integer with two operations: \texttt{sem\_wait} takes one unit (and blocks if the value is 0) and \texttt{sem\_post} gives one back. Depending on the start value it plays three roles: started at \textbf{1} it is a lock (like a mutex); started at \textbf{0} it is a signal (a closed door that someone else opens); started at $N$ it is a counter of $N$ identical resources.
+
+\newpage
+\section{Part 1. See the Race}
+
+\lstinputlisting[style=code,caption={race.c}]{race.c}
+
+\begin{lstlisting}[style=terminal,caption={Three runs of the unprotected counter}]
+$ gcc -Wall -pthread -o race race.c
+$ ./race
+counter = 1091893 (expected 2000000)
+$ ./race
+counter = 1030773 (expected 2000000)
+$ ./race
+counter = 1031751 (expected 2000000)
+\end{lstlisting}
+
+The compiler gave no warnings. About half of the 2\,000\,000 additions were lost in every run, and the three numbers are different.
+
+\qa{Observe 1}{counter++ looks like one step. Write the three steps the CPU really does.}
+Without optimization the compiler turns \texttt{counter++} into: (1) \textbf{load}: read the value of \texttt{counter} from memory into a register; (2) \textbf{add}: add 1 to the register; (3) \textbf{store}: write the register back to \texttt{counter} in memory.
+
+\qa{Observe 2}{Describe, with those steps, how two threads can lose one addition.}
+Let \texttt{counter} be 5. Thread A loads 5 into its register. Before A stores, the scheduler (or the second CPU core) lets thread B run: B loads 5 too, adds 1 and stores 6. Now A continues: it adds 1 to its old copy (5) and stores 6. Two additions were made but the counter went only from 5 to 6: one addition is lost, because A worked with a value that was already out of date.
+
+\qa{Observe 3}{Why is the result different at every run?}
+How the two threads are interleaved depends on the scheduler and on timing: when each thread is interrupted or runs in parallel on another core, how the cache lines move between the cores, what else the machine is doing. This is different in every run, so the number of lost additions is different too (1\,091\,893, 1\,030\,773, 1\,031\,751). The bug is not repeatable, which is what makes races hard to find.
+
+\newpage
+\section{Part 2. Fix It: Mutex, then Semaphore}
+
+\subsection{A Mutex around counter++}
+
+\lstinputlisting[style=code,caption={mutex.c}]{mutex.c}
+
+\subsection{The Same Lock Made from a Semaphore}
+
+\lstinputlisting[style=code,caption={sem.c}]{sem.c}
+
+\begin{lstlisting}[style=terminal,caption={Three runs of mutex and three of sem, and the timing}]
+$ gcc -Wall -pthread -o mutex mutex.c && gcc -Wall -pthread -o sem sem.c
+$ ./mutex; ./mutex; ./mutex
+counter = 2000000 (expected 2000000)
+counter = 2000000 (expected 2000000)
+counter = 2000000 (expected 2000000)
+$ ./sem; ./sem; ./sem
+counter = 2000000 (expected 2000000)
+counter = 2000000 (expected 2000000)
+counter = 2000000 (expected 2000000)
+$ time ./race
+counter = 1012767 (expected 2000000)
+\end{lstlisting}
+
+\shot{2}{mutex and sem always give 2 000 000, race does not}
+
+The time of one run, measured separately with \texttt{time} on the same machine:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Program} & \textbf{Real time} & \textbf{Result} \\
+\midrule
+\texttt{race}  & 0.006 s & wrong (1\,039\,013) \\
+\texttt{mutex} & 0.067 s & 2\,000\,000 \\
+\texttt{sem}   & 0.047 s & 2\,000\,000 \\
+\texttt{atomic} (optional) & 0.051 s & 2\,000\,000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\qa{Observe 1}{Run mutex and sem three times each. Is the answer always 2 000 000?}
+Yes. All six runs printed \texttt{counter = 2000000 (expected 2000000)} (Figure~\ref{fig:sc-2}). Only one thread at a time is between the lock and the unlock (or between \texttt{sem\_wait} and \texttt{sem\_post}), so the three steps load, add, store of one thread can never be mixed with those of the other.
+
+\qa{Observe 2}{What would happen in sem.c with sem\_init(\&s, 0, 2)? Try it and explain.}
+I changed the start value to 2 (file \texttt{sem2.c}, made with \texttt{sed}) and ran it five times:
+
+\begin{lstlisting}[style=terminal,caption={sem.c with the start value 2}]
+$ ./sem2; ./sem2; ./sem2; ./sem2; ./sem2
+counter = 1893108 (expected 2000000)
+counter = 1952853 (expected 2000000)
+counter = 1946769 (expected 2000000)
+counter = 1951434 (expected 2000000)
+counter = 1952903 (expected 2000000)
+\end{lstlisting}
+
+\shot{3}{With the start value 2 the race is back}
+
+The semaphore now has two units, so both threads can pass \texttt{sem\_wait} at the same time: it no longer lets only one thread in. The critical section is again unprotected. The result is wrong, but a little better than without any lock (about 1.95 million): the lock still works from time to time, when one thread holds both units for a moment while the other waits.
+
+\qa{Observe 3}{Why is the locked version slower?}
+Every one of the two million additions now needs a lock and an unlock, and when the other thread holds the lock the thread must wait for it (and, if the wait is long, go to sleep in the kernel and be woken up again). The two threads also cannot work in parallel inside the critical section any more. The unlocked version only does a load, an add and a store, which is faster by an order of magnitude (0.006 s against 0.067 s), but wrong. The semaphore (0.047 s in this measurement) was in the same range as the mutex; the order between them can change from run to run.
+
+\newpage
+\section{Part 3. A Semaphore as a Signal}
+
+\lstinputlisting[style=code,caption={order.c}]{order.c}
+
+\begin{lstlisting}[style=terminal,caption={order with the start value 0, and with the start value 1}]
+$ gcc -Wall -pthread -o order order.c
+$ ./order
+B: waiting for the message...
+A: message written
+B: I read "hello"
+$ sed 's/sem_init(&ready, 0, 0)/sem_init(\&ready, 0, 1)/' order.c > order1.c && gcc -Wall -pthread -o order1 order1.c
+$ ./order1
+B: waiting for the message...
+B: I read ""
+A: message written
+\end{lstlisting}
+
+\shot{4}{order (start value 0) and order1 (start value 1)}
+
+\qa{Observe 1}{Change the start value to 1, compile, run. What does B read now, and why?}
+B reads an \textbf{empty string}: \texttt{B: I read ""}, and this line comes \emph{before} \texttt{A: message written}. With the start value 1 the door is already open: the first \texttt{sem\_wait} of B finds the value 1, takes it and goes on without waiting. B reads \texttt{message} while A is still in its \texttt{sleep(1)}, so the array is still empty. The semaphore no longer expresses ``the message is ready''.
+
+\qa{Observe 2}{Put it back to 0. In one sentence: what does a semaphore that starts at 0 mean?}
+A semaphore that starts at 0 means ``nothing is ready yet'': it is a closed door that makes the waiting thread block in \texttt{sem\_wait} until another thread opens it with \texttt{sem\_post}, so it forces the order ``A before B''.
+
+\newpage
+\section{Part 4. A Semaphore as a Counter: the Parking Lot}
+
+\lstinputlisting[style=code,caption={parking.c}]{parking.c}
+
+\begin{lstlisting}[style=terminal,caption={Six cars, three places}]
+$ gcc -Wall -pthread -o parking parking.c
+$ ./parking
+car 2 enters  (inside: 1)
+car 1 enters  (inside: 2)
+car 3 enters  (inside: 3)
+car 3 leaves  (inside: 2)
+car 4 enters  (inside: 3)
+car 1 leaves  (inside: 2)
+car 5 enters  (inside: 3)
+car 2 leaves  (inside: 2)
+car 6 enters  (inside: 3)
+car 4 leaves  (inside: 2)
+car 6 leaves  (inside: 1)
+car 5 leaves  (inside: 0)
+\end{lstlisting}
+
+\shot{5}{The parking lot: inside never goes above 3}
+
+\qa{Observe 1}{What is the largest value of ``inside'' you see? Which line of code guarantees it?}
+The largest value is \textbf{3}. It is guaranteed by \texttt{sem\_wait(\&places);} at the start of \texttt{car()}, together with \texttt{sem\_init(\&places, 0, PLACES);} in \texttt{main}: the semaphore counts the free places, and a car can pass \texttt{sem\_wait} only after taking one. When it is 0 the fourth car blocks, until a car leaves and calls \texttt{sem\_post(\&places)} (cars 4, 5 and 6 enter only after cars 3, 1 and 2 leave). The mutex does not limit the number of cars; it only keeps \texttt{inside} and the \texttt{printf} together.
+
+\qa{Observe 2}{Set PLACES to 1. What does the semaphore become?}
+It becomes a \textbf{lock} (a binary semaphore, like a mutex): only one car can be inside at a time. I ran it with \texttt{\#define PLACES 1}; the cars went in one by one and \texttt{inside} was always 0 or 1:
+
+\begin{lstlisting}[style=terminal,caption={The same program with PLACES 1}]
+car 1 enters  (inside: 1)
+car 1 leaves  (inside: 0)
+car 3 enters  (inside: 1)
+car 3 leaves  (inside: 0)
+car 4 enters  (inside: 1)
+car 4 leaves  (inside: 0)
+car 2 enters  (inside: 1)
+car 2 leaves  (inside: 0)
+...
+\end{lstlisting}
+
+\subsection{Optional: No Lock at All}
+
+\lstinputlisting[style=code,caption={atomic.c}]{atomic.c}
+
+\shot{6}{The atomic counter gives 2 000 000 without any lock}
+
+\texttt{atomic\_fetch\_add} does load, add and store as one indivisible step of the CPU, so no thread can cut in between. The result is correct (2\,000\,000) and the time (0.051 s) is a bit lower than the mutex.
+
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+I saw that an apparently simple \texttt{counter++} is three steps (load, add, store), and that two threads interleaving these steps lose additions: about half were lost in each run, with a different number every time. A mutex and a semaphore started at 1 both fixed this and gave 2\,000\,000 in all runs, at the price of being slower than the unprotected version (about ten times in my measurement). Changing the start value to 2 broke the protection again, because two threads could enter at once.
+
+The same semaphore then served two other purposes. Started at 0 it is a signal that forces the order ``write, then read'': with 1, thread B read an empty message. Started at 3 it is a counter of free places: the parking lot never had more than three cars inside, and with one place it became a lock again. An atomic operation can replace the lock for a single counter. The main lesson is that the start value decides the meaning of a semaphore: 1 is a lock, 0 is a signal, $N$ is $N$ identical resources.
+
+\end{document}
