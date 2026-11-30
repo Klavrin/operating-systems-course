@@ -1,0 +1,364 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[left=2cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=4pt}
+
+\definecolor{codebackground}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{terminalgreen}{HTML}{166534}
+\definecolor{terminalbackground}{HTML}{F3F8F4}
+\definecolor{headingblue}{HTML}{1E3A5F}
+\definecolor{commentgrey}{HTML}{6B7280}
+\definecolor{stringred}{HTML}{9F1239}
+
+\titleformat{\section}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {\thesection}{0.8em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Operating Systems}}
+\fancyhead[R]{\small Laboratory Work No. 12}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\lstdefinestyle{code}{
+  language=C,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  keywordstyle=\color{headingblue}\bfseries,
+  commentstyle=\color{commentgrey}\itshape,
+  stringstyle=\color{stringred},
+  backgroundcolor=\color{codebackground},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{commentgrey},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=0.6cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+\lstdefinestyle{terminal}{
+  language={},
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{terminalbackground},
+  frame=single,
+  rulecolor=\color{terminalgreen},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=8,
+  xleftmargin=0.25cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+% \shot{n}{caption} -- includes screenshots/sc-n.png (or sc-n.png next to this file)
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/sc-#1.png}
+      {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{screenshots/sc-#1}}
+      {\IfFileExists{sc-#1.png}
+        {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{sc-#1}}
+        {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\color{red}\bfseries missing sc-#1.png}}}}
+    \caption{#2}
+    \label{fig:sc-#1}
+  \end{figure}}
+
+% \val{...} -- a value that must match the screenshots (now plain text).
+\newcommand{\val}[1]{#1}
+
+% \qa{number}{question} -- the answer follows as a normal paragraph
+\newcommand{\qa}[2]{%
+  \par\needspace{5\baselineskip}\medskip
+  \noindent\textbf{#1.~#2}\par\smallskip\noindent}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \includegraphics[width=3.4cm]{LOGO_UTM.png}\par
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{14}{17}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Sergiu Gherasim, FAF-242\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{36}{40}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{20}{24}\selectfont Laboratory Work No. 12\par}
+    {\bfseries\itshape\fontsize{20}{24}\selectfont Operating Systems\par}
+
+    \vspace{1cm}
+    {\fontsize{20}{25}\selectfont Topic: Producer, Consumer and the Other Tools\par}
+    \vspace{0.2cm}
+    {\fontsize{15}{19}\selectfont Semaphores together: bounded buffer, condition variable, readers/writers, deadlock\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{15}{18}\selectfont Checked by:}\par
+    \textbf{Patricia Rei\c{t}man}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{14}{17}\selectfont Chi\c{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+In Lab 11 I used one semaphore at a time, as a lock, as a signal and as a counter. In this laboratory work the tools work together. I solved the two classic synchronization problems: \emph{producer and consumer} (a buffer of four slots, with two counting semaphores and a mutex) and \emph{readers and writers} (many readers together, a writer alone). I solved the ordering problem of Lab 11 once more with a \emph{condition variable}, and finally I built a \emph{deadlock} with two mutexes taken in opposite order, observed it with \texttt{timeout}, and removed it by taking the locks in the same order.
+
+All programs are in C with POSIX threads and were compiled with \texttt{gcc -Wall -pthread} on Debian 13 (\texttt{aarch64}) in a UTM virtual machine. The submitted files are \texttt{prodcons.c}, \texttt{condvar.c}, \texttt{readers.c}, the fixed \texttt{deadlock.c}, the original \texttt{deadlock-orig.c} and a \texttt{Makefile}.
+
+\shot{1}{Producer and consumer: the buffer never holds more than 4 items}
+
+\newpage
+\section{Short Theory}
+
+\subsection{Producer and Consumer}
+
+A producer puts items into a bounded buffer and a consumer takes them out. Two counting semaphores describe the buffer: \texttt{empty} counts the free slots (starts at the size, 4) and \texttt{full} counts the filled slots (starts at 0). The producer waits on \texttt{empty} and posts \texttt{full}; the consumer does the opposite. A mutex protects the buffer data itself (the indexes \texttt{in} and \texttt{out}). A Unix pipe works in the same way inside the kernel.
+
+\subsection{Condition Variable}
+
+A condition variable is the place where a thread sleeps until another thread says that something changed. It is always used together with a mutex and with a normal variable that holds the real condition. \texttt{pthread\_cond\_wait} atomically unlocks the mutex, sleeps, and locks the mutex again before it returns.
+
+\subsection{Readers and Writers, Deadlock}
+
+Many readers may read the data together, but a writer must be alone. A deadlock appears when threads wait for each other in a circle: each holds a resource that another one needs and nobody can go on. It needs all four conditions: mutual exclusion, hold and wait, no preemption and a circular wait; the last one can be broken by a fixed order of the locks.
+
+\newpage
+\section{Part 1. Producer and Consumer}
+
+\lstinputlisting[style=code,caption={prodcons.c}]{prodcons.c}
+
+\begin{lstlisting}[style=terminal,caption={Output of prodcons}]
+$ gcc -Wall -pthread -o prodcons prodcons.c
+$ ./prodcons
+put  1   (in buffer: 1)
+put  2   (in buffer: 2)
+put  3   (in buffer: 3)
+put  4   (in buffer: 4)
+            take 1   (in buffer: 3)
+put  5   (in buffer: 4)
+            take 2   (in buffer: 3)
+put  6   (in buffer: 4)
+            take 3   (in buffer: 3)
+put  7   (in buffer: 4)
+            take 4   (in buffer: 3)
+put  8   (in buffer: 4)
+            take 5   (in buffer: 3)
+            take 6   (in buffer: 2)
+            take 7   (in buffer: 1)
+            take 8   (in buffer: 0)
+\end{lstlisting}
+
+The output is the same as the expected one: the producer puts four items at once, then it can put one more only after the slow consumer takes one (every 0.3 s), and at the end the consumer empties the buffer.
+
+\qa{Observe 1}{The producer is fast, yet ``in buffer'' never goes above 4. Which call stops it?}
+The call \texttt{sem\_wait(\&empty)} at the start of the loop in \texttt{producer()}. The semaphore \texttt{empty} starts at 4 and counts the free slots; every \texttt{put} takes one unit. When it reaches 0 the producer blocks in \texttt{sem\_wait} until the consumer returns a free slot with \texttt{sem\_post(\&empty)}.
+
+\qa{Observe 2}{Who waits at the start: the consumer or the producer? Which call makes it wait?}
+The \textbf{consumer} waits. In \texttt{main} it is even created first, but \texttt{full} starts at 0 (no filled slot), so \texttt{sem\_wait(\&full)} blocks it until the producer calls \texttt{sem\_post(\&full)} after the first \texttt{put}. The producer does not wait at the start, because \texttt{empty} is 4.
+
+\qa{Observe 3}{In producer(), swap the first two lines: lock the mutex BEFORE sem\_wait(\&empty). What happens when the buffer is full, and why?}
+I swapped the lines (file \texttt{prodcons-swap.c}) and ran it with \texttt{timeout 5}:
+
+\begin{lstlisting}[style=terminal,caption={Lock before sem\_wait: the program hangs}]
+$ timeout 5 ./prodcons-swap; echo "exit code: $?"
+put  1   (in buffer: 1)
+put  2   (in buffer: 2)
+put  3   (in buffer: 3)
+put  4   (in buffer: 4)
+exit code: 124
+\end{lstlisting}
+
+\shot{2}{With the lock taken before sem\_wait the program stops after put 4 and has to be killed by timeout}
+
+After \texttt{put 4} the buffer is full, and the producer, which already \emph{holds the mutex}, blocks in \texttt{sem\_wait(\&empty)}. The consumer needs the same mutex to take an item (and so to free a slot), but cannot get it: the producer waits for the consumer and the consumer waits for the producer, a \textbf{deadlock}. Nothing is printed any more and the program ends only because \texttt{timeout} kills it (exit code 124). The lines are back in the right order in the submitted file.
+
+\newpage
+\section{Part 2. The Condition Variable}
+
+\lstinputlisting[style=code,caption={condvar.c}]{condvar.c}
+
+\begin{lstlisting}[style=terminal,caption={condvar, with while and with if}]
+$ gcc -Wall -pthread -o condvar condvar.c
+$ ./condvar
+B: not ready, I sleep
+A: message written
+B: I read "hello"
+$ sed 's/while (!ready)/if (!ready)/' condvar.c > condvar-if.c && gcc -Wall -pthread -o condvar-if condvar-if.c
+$ ./condvar-if
+B: not ready, I sleep
+A: message written
+B: I read "hello"
+\end{lstlisting}
+
+\shot{3}{condvar with while, and the variant with if: both give the same output here}
+
+\qa{Observe 1}{In order.c the semaphore itself remembered that the message was ready. Here, which variable remembers it?}
+The normal integer variable \textbf{\texttt{ready}}. The condition variable \texttt{changed} remembers nothing: it is only the place where B sleeps and from which A wakes it. If A signals when nobody sleeps, the signal is lost, but \texttt{ready == 1} stays and B sees it.
+
+\qa{Observe 2}{Replace ``while (!ready)'' with ``if (!ready)'', compile, run. Does it still work here?}
+Yes, the output is exactly the same (Figure~\ref{fig:sc-3}). There are only one writer and one reader, and nothing else wakes B, so after the wake-up \texttt{ready} is always 1.
+
+\qa{Observe 3}{Then why do we write while? Give one reason why a thread can wake up and still find ready == 0.}
+Because a wake-up does not prove that the condition is true. A \emph{spurious wake-up} is allowed by POSIX: \texttt{pthread\_cond\_wait} may return without any signal. Another reason: with several waiters, \texttt{pthread\_cond\_broadcast} wakes them all, the first one takes the item and resets the condition, and the others wake up, get the mutex and find \texttt{ready == 0}. With \texttt{while} the thread checks the condition again and goes back to sleep; with \texttt{if} it would go on with a false condition.
+
+\newpage
+\section{Part 3. Readers and Writers}
+
+\lstinputlisting[style=code,caption={readers.c}]{readers.c}
+
+\begin{lstlisting}[style=terminal,caption={Output of readers}]
+$ gcc -Wall -pthread -o readers readers.c
+$ ./readers
+writer 2 writes 10  (alone)
+writer 1 writes 20  (alone)
+reader 2 reads 20   (readers inside: 1)
+reader 1 reads 20   (readers inside: 2)
+reader 3 reads 20   (readers inside: 3)
+\end{lstlisting}
+
+\shot{4}{Readers and writers: the writers are alone, the three readers are inside together}
+
+The order of the threads is not fixed: this time writer 2 got into the room first, then writer 1, and then the three readers, who read the final value 20 together (readers inside: 1, 2, 3). The writers never overlap with each other or with a reader.
+
+\qa{Observe 1}{Three readers are inside at the same time, but a writer is always alone. Which two lines of reader() make that possible?}
+\texttt{if (++readers == 1) sem\_wait(\&room);} -- the \emph{first} reader in takes the room, so every writer is locked out while readers are inside; the later readers see \texttt{readers > 1} and go in without waiting. And \texttt{if (--readers == 0) sem\_post(\&room);} -- the \emph{last} reader out gives the room back, so that a writer can enter. A writer takes \texttt{room} for itself alone with \texttt{sem\_wait(\&room)}.
+
+\qa{Observe 2}{Why does the counter readers need its own lock (rlock)? What could go wrong without it?}
+\texttt{readers} is a shared variable changed by many threads, and \texttt{++readers} and \texttt{--readers} are the same three steps load, add, store as the \texttt{counter++} of Lab 11. Without \texttt{rlock} two readers can update it at the same time and lose an update. Then the counter could be wrong, e.g.\ two readers in but \texttt{readers == 1}: when one of them leaves, \texttt{--readers == 0} would be true and it would post \texttt{room} while the other is still reading, so a writer could enter in the middle of a read. Or two first readers could both call \texttt{sem\_wait(\&room)} and one of them would block forever. It also makes the test \texttt{readers == 1} together with \texttt{sem\_wait(\&room)} one step.
+
+\qa{Observe 3}{Imagine readers that keep arriving without a pause. What happens to writer 2?}
+Writer 2 \textbf{starves}. While at least one reader is inside, \texttt{room} stays taken by the group of readers; new readers see \texttt{readers > 1} and enter without waiting, so the number of readers inside never reaches 0, the last-reader-out \texttt{sem\_post(\&room)} never happens and the writer waits forever, although it has been waiting longer than the new readers. This solution gives priority to the readers.
+
+\newpage
+\section{Part 4. Build a Deadlock, then Remove It}
+
+The original program (\texttt{deadlock-orig.c}): thread \texttt{one} locks A and then B, thread \texttt{two} locks B and then A, with a \texttt{sleep(1)} between.
+
+\begin{lstlisting}[style=terminal,caption={The stuck run and the fixed run}]
+$ gcc -Wall -pthread -o deadlock-orig deadlock-orig.c
+$ timeout 5 ./deadlock-orig; echo "exit code: $?"
+one: I have A, I want B
+two: I have B, I want A
+exit code: 124
+$ gcc -Wall -pthread -o deadlock deadlock.c
+$ timeout 5 ./deadlock; echo "exit code: $?"
+one: I have A, I want B
+one: I have both
+two: I have B, I want A
+two: I have both
+done
+exit code: 0
+\end{lstlisting}
+
+\shot{5}{The original deadlock.c is killed by timeout (124); the fixed version ends with 0}
+
+In the fixed version \texttt{two()} locks A first, then B (and unlocks in the reverse order). The text of its \texttt{printf} still says ``I have B'', as in the handout; it is only a message.
+
+\qa{Observe 1}{In the stuck run, which thread holds which mutex, and which one is each thread waiting for? Draw the circle.}
+Thread \texttt{one} holds \textbf{A} and waits for \textbf{B}; thread \texttt{two} holds \textbf{B} and waits for \textbf{A}:
+
+\begin{center}
+\texttt{one} \ $\xrightarrow{\text{waits for B}}$ \ \texttt{two} \ $\xrightarrow{\text{waits for A}}$ \ \texttt{one}
+\end{center}
+
+\noindent that is: \texttt{one} holds A $\rightarrow$ wants B, held by \texttt{two} $\rightarrow$ wants A, held by \texttt{one}. The circle is closed, and nobody can go on.
+
+\qa{Observe 2}{Remove both sleep(1) lines from the ORIGINAL version and run it ten times. Does it still always hang? Why is that worse, not better?}
+No. I removed the two \texttt{sleep(1)} lines (\texttt{nosleep.c}) and ran it ten times with \texttt{timeout 2}; the exit codes were:
+
+\begin{lstlisting}[style=terminal,caption={Ten runs without the sleep (0 = finished, 124 = hung)}]
+$ for i in 1 2 3 4 5 6 7 8 9 10; do timeout 2 ./nosleep > /dev/null; echo -n "$? "; done; echo
+0 0 124 0 0 0 0 0 124 0
+\end{lstlisting}
+
+\shot{6}{Without the sleep the deadlock appears only in 2 runs out of 10}
+
+It hung in 2 of 10 runs and finished normally in the other 8. This is worse: the first thread usually takes both locks before the second one even starts, so the bug stays hidden in tests and appears at random, only when the two threads happen to interleave, for example on a loaded production machine. The \texttt{sleep(1)} only made the unlucky timing certain.
+
+\qa{Observe 3}{In one sentence: why can taking the locks in the same order never deadlock?}
+If every thread takes the locks in the same order (A before B), then whoever holds B must already have A, so a thread that holds B can never wait for A, and a circle of waiting threads cannot be formed: the thread that has the first lock always goes on and releases the others.
+
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+In this laboratory work I used several synchronization tools together. In the producer and consumer problem the two counting semaphores \texttt{empty} and \texttt{full} keep the buffer between 0 and 4 items and make each side wait for the other, while the mutex protects the buffer itself; putting the mutex \emph{before} the semaphore wait produced a deadlock, because the producer waited for a free slot while holding the lock that the consumer needed. The condition variable solved the ordering problem of Lab 11 with an ordinary variable \texttt{ready} that remembers the condition, and I learned that the wait must be in a \texttt{while} loop, because a thread can wake up while the condition is false.
+
+The readers and writers solution with two semaphores lets three readers in together while a writer is always alone, but it can starve the writers. Finally I built a real deadlock with two mutexes taken in opposite order (killed by \texttt{timeout} with code 124), saw that without the \texttt{sleep} it hangs only in 2 runs out of 10, which makes it more dangerous, and removed it by taking the locks in the same order in all threads.
+
+\end{document}
