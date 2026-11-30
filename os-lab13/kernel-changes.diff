@@ -1,0 +1,64 @@
+--- /tmp/pre13/kernel/syscall.h	2026-11-30 09:18:32.793967806 -0600
++++ kernel/syscall.h	2026-11-30 09:18:34.333982447 -0600
+@@ -22,3 +22,6 @@
+ #define SYS_close  21
+ #define SYS_sync   22
+ #define SYS_trace 23
++#define SYS_sem_init 24
++#define SYS_sem_down 25
++#define SYS_sem_up   26
+--- /tmp/pre13/kernel/syscall.c	2026-11-30 09:18:32.793967806 -0600
++++ kernel/syscall.c	2026-11-30 09:19:11.690337497 -0600
+@@ -103,6 +103,9 @@
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_sem_init(void);
++extern uint64 sys_sem_down(void);
++extern uint64 sys_sem_up(void);
+ extern uint64 sys_trace(void);  // new
+ 
+ // An array mapping syscall numbers from syscall.h
+@@ -131,6 +134,9 @@
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++[SYS_sem_init] = sys_sem_init,
++[SYS_sem_down] = sys_sem_down,
++[SYS_sem_up]   = sys_sem_up,
+ [SYS_trace] = sys_trace,   // new
+   // clang-format on
+ };
+--- /tmp/pre13/user/user.h	2026-11-30 09:18:32.797967844 -0600
++++ user/user.h	2026-11-30 09:18:34.333982447 -0600
+@@ -25,6 +25,9 @@
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int sem_init(int, int);
++int sem_down(int);
++int sem_up(int);
+ int trace(int);
+ 
+ // ulib.c
+--- /tmp/pre13/user/usys.pl	2026-11-30 09:18:32.797967844 -0600
++++ user/usys.pl	2026-11-30 09:18:34.333982447 -0600
+@@ -43,4 +43,7 @@
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("sem_init");
++entry("sem_down");
++entry("sem_up");
+ entry("trace");
+--- a/Makefile
++++ b/Makefile
++  $K/sem.o \
++	$U/_semtest\
++	$U/_mix\
++	$U/_trace\
++	$U/_sleep\
++	$U/_args\
++	$U/_mystat\
++	$U/_find\
+

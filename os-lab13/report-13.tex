@@ -1,0 +1,322 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[left=2cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=4pt}
+
+\definecolor{codebackground}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{terminalgreen}{HTML}{166534}
+\definecolor{terminalbackground}{HTML}{F3F8F4}
+\definecolor{headingblue}{HTML}{1E3A5F}
+\definecolor{commentgrey}{HTML}{6B7280}
+\definecolor{stringred}{HTML}{9F1239}
+
+\titleformat{\section}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {\thesection}{0.8em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Operating Systems}}
+\fancyhead[R]{\small Laboratory Work No. 13}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\lstdefinestyle{code}{
+  language=C,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  keywordstyle=\color{headingblue}\bfseries,
+  commentstyle=\color{commentgrey}\itshape,
+  stringstyle=\color{stringred},
+  backgroundcolor=\color{codebackground},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{commentgrey},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=0.6cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+\lstdefinestyle{terminal}{
+  language={},
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{terminalbackground},
+  frame=single,
+  rulecolor=\color{terminalgreen},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=8,
+  xleftmargin=0.25cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+% \shot{n}{caption} -- includes screenshots/sc-n.png (or sc-n.png next to this file)
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/sc-#1.png}
+      {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{screenshots/sc-#1}}
+      {\IfFileExists{sc-#1.png}
+        {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{sc-#1}}
+        {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\color{red}\bfseries missing sc-#1.png}}}}
+    \caption{#2}
+    \label{fig:sc-#1}
+  \end{figure}}
+
+% \val{...} -- a value that must match the screenshots (now plain text).
+\newcommand{\val}[1]{#1}
+
+% \qa{number}{question} -- the answer follows as a normal paragraph
+\newcommand{\qa}[2]{%
+  \par\needspace{5\baselineskip}\medskip
+  \noindent\textbf{#1.~#2}\par\smallskip\noindent}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \includegraphics[width=3.4cm]{LOGO_UTM.png}\par
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{14}{17}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Sergiu Gherasim, FAF-242\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{36}{40}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{20}{24}\selectfont Laboratory Work No. 13\par}
+    {\bfseries\itshape\fontsize{20}{24}\selectfont Operating Systems\par}
+
+    \vspace{1cm}
+    {\fontsize{20}{25}\selectfont Topic: Semaphores in Your Own Kernel (xv6)\par}
+    \vspace{0.2cm}
+    {\fontsize{15}{19}\selectfont sem_init, sem_down and sem_up as new system calls\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{15}{18}\selectfont Checked by:}\par
+    \textbf{Patricia Rei\c{t}man}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{14}{17}\selectfont Chi\c{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+In Labs 11 and 12 I \emph{used} semaphores from the C library. In this laboratory work I \emph{build} them inside the kernel of xv6, as three new system calls: \texttt{sem\_init(id, value)}, \texttt{sem\_down(id)} and \texttt{sem\_up(id)}, with the numbers 24, 25 and 26. A semaphore turns out to be only three things: a number, a spinlock that protects the number, and the sleep and wakeup of the kernel. A process that waits in \texttt{sem\_down} really goes to sleep and uses no CPU.
+
+The work has the same recipe as \texttt{trace} in Lab 10, three times. The kernel keeps a table of eight semaphores shared by all processes (\texttt{kernel/sem.c}). Two user programs test them: \texttt{semtest} (order and ping-pong) and \texttt{mix} (two processes printing on the same screen, with and without a lock). Everything was done in my \texttt{\textasciitilde/xv6-riscv} tree, on top of the \texttt{trace} call of Lab 10, in the Debian 13 virtual machine (UTM) with \texttt{make qemu}. The submitted files are \texttt{sem.c}, \texttt{semtest.c}, \texttt{mix.c} and \texttt{kernel-changes.diff}.
+
+\shot{2}{semtest with the kernel semaphores: the child prints after the parent, ping and pong alternate}
+
+\newpage
+\section{Short Theory}
+
+\subsection{The Semaphore Inside the Kernel}
+
+\begin{itemize}
+  \item \texttt{struct sem} holds an integer \texttt{value} and a spinlock \texttt{lock} that protects it; the table \texttt{sems[8]} is global, so processes that call \texttt{fork} share the same semaphores by their numbers.
+  \item \texttt{sem\_down}: while the value is 0, the process registers the address of the semaphore as the thing it waits for (\texttt{sleep\_prepare(s)}), releases the spinlock and sleeps (\texttt{sleep()}). When it wakes up it takes the spinlock again and checks the value again. At the end it decrements the value.
+  \item \texttt{sem\_up}: increment the value and call \texttt{wakeup(s)}, which wakes every process that sleeps on that address.
+\end{itemize}
+
+Our kernel sleeps in two steps, \texttt{sleep\_prepare(chan)} and then \texttt{sleep()}, not with \texttt{sleep(chan, lock)} as in the xv6 book. The preparation is done \emph{while the spinlock is held}, so a \texttt{sem\_up} that comes between the \texttt{release} and the \texttt{sleep()} is not lost: \texttt{sleep()} returns at once.
+
+\newpage
+\section{Part 1. The Numbers and the User Side}
+
+\begin{lstlisting}[style=terminal,caption={Edits of Part 1 (the full diff is in kernel-changes.diff)}]
+kernel/syscall.h   #define SYS_sem_init 24 / SYS_sem_down 25 / SYS_sem_up 26
+user/user.h        int sem_init(int, int); int sem_down(int); int sem_up(int);
+user/usys.pl       entry("sem_init"); entry("sem_down"); entry("sem_up");
+user/semtest.c     (new)     user/mix.c   (new)
+Makefile           UPROGS: add  $U/_semtest\   $U/_mix\
+\end{lstlisting}
+
+\lstinputlisting[style=code,caption={user/semtest.c}]{semtest.c}
+
+\lstinputlisting[style=code,caption={user/mix.c}]{mix.c}
+
+\textbf{Check 1.} The kernel does not know the calls yet, so it must complain:
+
+\begin{lstlisting}[style=terminal,caption={Check 1: unknown sys call 24 and 25}]
+$ semtest
+3 semtest: unknown sys call 24
+4 semtest: unknown sys call 25
+child: I ran after the parent
+parent: done, I let the child go
+3 semtest: unknown sys call 26
+3 semtest: unknown sys call 24
+...
+\end{lstlisting}
+
+\shot{1}{Check 1: the calls reach the kernel, which does not know them yet}
+
+The first two lines are exactly the expected ones: the \texttt{ecall} arrived with \texttt{a7} equal to 24 and 25. The line \texttt{child:} comes \emph{before} \texttt{parent:}: without working semaphores the child ran first. The rest of the output (ping and pong) is mixed with the error lines, as the handout says.
+
+\newpage
+\section{Part 2. The Kernel Side}
+
+\lstinputlisting[style=code,caption={kernel/sem.c}]{sem.c}
+
+In the \texttt{Makefile} the line \texttt{\$K/sem.o \textbackslash} was added to \texttt{OBJS} after \texttt{\$K/sysproc.o}, and in \texttt{kernel/syscall.c} the three \texttt{extern} declarations and the table entries \texttt{[SYS\_sem\_init]}, \texttt{[SYS\_sem\_down]} and \texttt{[SYS\_sem\_up]} (see \texttt{kernel-changes.diff}).
+
+\begin{lstlisting}[style=terminal,caption={Check 2: semtest}]
+$ semtest
+parent: done, I let the child go
+child: I ran after the parent
+ping 1
+  pong 1
+ping 2
+  pong 2
+ping 3
+  pong 3
+semtest: OK
+\end{lstlisting}
+
+The output is exactly the expected one (Figure~\ref{fig:sc-2}). The parent waits 10 ticks before it calls \texttt{sem\_up(0)}, and yet the child prints second: it was asleep in \texttt{sem\_down(0)}. Ping and pong alternate strictly, three times each, because each one can go on only after the other posts its semaphore.
+
+\newpage
+\section{Part 3. A Semaphore as a Lock: mix}
+
+\texttt{mix} starts two processes that print five lines each, one letter per \texttt{write()}. \texttt{make qemu} uses 3 CPUs, so the two processes really run at the same time. First twice without the lock:
+
+\begin{lstlisting}[style=terminal,caption={mix without the lock (two runs)}]
+$ mix
+AAbAbAbAAAAAAAAAAAAAAAAbAbAbAbbbbbbbbbbbbbbbbbbbbbAAbAbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAbAbAAAbbAbAbAAAAAAAAAAAbA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+AAAAAAAAAAAAAAAAA
+$ mix
+AbbAbAbAbAbAAAAAAAAAAAAAAAAAAAbAbAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+bbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+\end{lstlisting}
+
+\shot{3}{mix without the lock: the letters of the two processes mix}
+
+Then with the semaphore 3 as a lock (\texttt{mix lock}):
+
+\begin{lstlisting}[style=terminal,caption={mix lock}]
+$ mix lock
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+\end{lstlisting}
+
+\shot{4}{mix lock: every line is whole}
+
+\qa{Observe 1}{Without the lock, why do the letters mix? (How many system calls does one line cost?)}
+One line has 31 characters (30 letters and the newline) and \texttt{mix} sends every character with its own \texttt{write(1, p, 1)}, so one line costs \textbf{31 system calls}. Between two of them the other process, running on another CPU at the same time, can do its own \texttt{write}. Each \texttt{write} is atomic, but the line as a whole is not, so the letters \texttt{A} and \texttt{b} come out interleaved at random.
+
+\qa{Observe 2}{With the lock every line is whole. Which two lines of mix.c make one line a critical section?}
+\texttt{sem\_down(3);} before the inner loop and \texttt{sem\_up(3);} after it (in \texttt{lines()}, guarded by \texttt{if (uselock)}). Between them is the critical section, the 31 \texttt{write} calls of one line: the semaphore 3 starts at 1, so only one process can be inside at a time, and the other sleeps in \texttt{sem\_down(3)} until the first calls \texttt{sem\_up(3)}.
+
+\qa{Observe 3}{In sem\_down the test is ``while (s->value == 0)'', not ``if''. Why can a process wake up and still find 0?}
+\texttt{wakeup(s)} wakes \emph{all} processes sleeping on the address \texttt{s}, but one \texttt{sem\_up} adds only one unit. If two processes sleep, both wake up, the first one gets the spinlock and takes the unit (value 1 $\to$ 0), and the second gets the lock afterwards and finds 0 again: it must go back to sleep. (Also a process that was not yet asleep can take the unit between the \texttt{sem\_up} and the wake-up.) With \texttt{if} the second process would go on and make the value $-1$, letting too many processes pass; \texttt{while} checks again after every wake-up.
+
+\qa{Observe 4}{sem\_down calls release(\&s->lock) BEFORE sleep(). What would go wrong if it slept holding the spinlock?}
+The process would sleep while \emph{holding} the lock of the semaphore. \texttt{sem\_up} (and every other \texttt{sem\_down}) needs the same spinlock, so the process that should wake the sleeper would spin forever in \texttt{acquire}, and the sleeper could never be woken: a deadlock for the semaphore (and a CPU burned by the spinning process). Besides, a spinlock keeps the interrupts off, and the kernel must never sleep (give the CPU away) with a spinlock held. That is why the process first registers (\texttt{sleep\_prepare}), then releases the lock, and \texttt{sleep()} returns at once if a \texttt{sem\_up} came in between.
+
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+In this laboratory work I built counting semaphores inside the xv6 kernel as three new system calls with the numbers 24, 25 and 26, with the same recipe as \texttt{trace} (number, user declaration, stub, table entry), plus a new kernel file \texttt{sem.c}. Check 1 showed the calls reaching the kernel before it knew them (\texttt{unknown sys call 24}), and with the kernel part in place \texttt{semtest} printed the parent before the child although the child started first, and ping and pong alternated strictly, ending with \texttt{semtest: OK}.
+
+A semaphore is only a number, a spinlock that protects it, and the kernel's sleep and wakeup: \texttt{sem\_down} sleeps on the address of the semaphore while the value is 0 (in a \texttt{while} loop, because \texttt{wakeup} wakes everyone), and \texttt{sem\_up} adds 1 and wakes them. The spinlock must be released before sleeping. With \texttt{mix} I saw why a lock is needed: a line of 31 \texttt{write} calls is mixed with the other process's letters, and the semaphore 3 started at 1 keeps every line whole.
+
+\end{document}
