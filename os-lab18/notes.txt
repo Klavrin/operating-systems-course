@@ -1,0 +1,29 @@
+Lab 18 - A User-Level Thread Switch (xv6)
+Sergiu Gherasim, FAF-242
+
+Files: uthread.c, uthread_switch.S, makefile-changes.txt, screenshots/sc-1..4.png, report-18.tex
+Tree: ~/xv6-riscv (user/uthread.c, user/uthread_switch.S, Makefile: _uthread in UPROGS + rule).
+Result: `uthread` prints thread_a/b/c started, then c, a, b take turns from 0 to 99,
+        three "exit after 100" lines and "thread_schedule: no runnable threads".
+        300 counter lines in total (checked with grep -c).
+
+Observe: What exactly does thread_switch save and load? Why is ra the register that
+makes execution continue in the other thread?
+
+thread_switch(old, new) saves into *old (a0) and loads from *new (a1) exactly 14
+registers, 8 bytes each (112 bytes, struct context): ra, sp and the callee-saved
+s0..s11. These are the registers a function must give back unchanged, so they are all
+a thread needs to be "resumed": its stack pointer (sp, every thread has its own
+8192-byte stack), its callee-saved variables (s0..s11) and the place where it goes on
+(ra). The caller-saved registers (a0-a7, t0-t6) need no saving, because thread_switch
+is called like a normal function and the compiler already assumes they are destroyed
+by any call. The pc is not saved separately: it is already in ra.
+
+ra is the return address. The last instruction, `ret`, is "jump to the address in ra".
+When thread_switch loads the NEW thread's ra, `ret` does not go back to the caller of
+the old thread, it goes to the place where the new thread stopped (the line after its
+own call to thread_switch, inside thread_schedule). So changing ra changes where the
+code continues, and changing sp (loaded just before) changes which stack it runs on:
+this is the whole switch. For a thread that never ran, thread_create puts ra = the
+thread function and sp = the top of its stack, so the very first "return" starts the
+function on its own stack.

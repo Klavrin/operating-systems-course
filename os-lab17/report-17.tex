@@ -1,0 +1,437 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[left=2cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=4pt}
+
+\definecolor{codebackground}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{terminalgreen}{HTML}{166534}
+\definecolor{terminalbackground}{HTML}{F3F8F4}
+\definecolor{headingblue}{HTML}{1E3A5F}
+\definecolor{commentgrey}{HTML}{6B7280}
+\definecolor{stringred}{HTML}{9F1239}
+
+\titleformat{\section}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {\thesection}{0.8em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Operating Systems}}
+\fancyhead[R]{\small Laboratory Work No. 17}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\lstdefinestyle{code}{
+  language=C,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  keywordstyle=\color{headingblue}\bfseries,
+  commentstyle=\color{commentgrey}\itshape,
+  stringstyle=\color{stringred},
+  backgroundcolor=\color{codebackground},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{commentgrey},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=0.6cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+\lstdefinestyle{terminal}{
+  language={},
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{terminalbackground},
+  frame=single,
+  rulecolor=\color{terminalgreen},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=8,
+  xleftmargin=0.25cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+% \shot{n}{caption} -- includes screenshots/sc-n.png (or sc-n.png next to this file)
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/sc-#1.png}
+      {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{screenshots/sc-#1}}
+      {\IfFileExists{sc-#1.png}
+        {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{sc-#1}}
+        {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\color{red}\bfseries missing sc-#1.png}}}}
+    \caption{#2}
+    \label{fig:sc-#1}
+  \end{figure}}
+
+% \val{...} -- a value that must match the screenshots (now plain text).
+\newcommand{\val}[1]{#1}
+
+% \qa{number}{question} -- the answer follows as a normal paragraph
+\newcommand{\qa}[2]{%
+  \par\needspace{5\baselineskip}\medskip
+  \noindent\textbf{#1.~#2}\par\smallskip\noindent}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \IfFileExists{LOGO_UTM.png}{\includegraphics[width=3.4cm]{LOGO_UTM.png}\par}{}
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{14}{17}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Sergiu Gherasim, FAF-242\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{36}{40}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{20}{24}\selectfont Laboratory Work No. 17\par}
+    {\bfseries\itshape\fontsize{20}{24}\selectfont Operating Systems\par}
+
+    \vspace{1cm}
+    {\fontsize{20}{25}\selectfont Topic: Threads Share Memory, and Race (Linux)\par}
+    \vspace{0.2cm}
+    {\fontsize{15}{19}\selectfont Two threads, one counter, no lock\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{15}{18}\selectfont Checked by:}\par
+    \textbf{Patricia Rei\c{t}man}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{14}{17}\selectfont Chi\c{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+The lecture said that threads share memory, which is both their power and their danger. In this laboratory work I see both with a small C program, \texttt{fire.c}: two threads of one process add 1 to the same global counter a million times each, \emph{without} a lock. The expected result is 2000000; the real result is always smaller and different at each run, because updates are lost.
+
+The work has two parts. In Part 1 I compile \texttt{fire.c} with \texttt{-pthread} and run it several times. In Part 2 I add two more threads (four in total, \texttt{fire4.c}), compare the loss, and propose the one idea that makes \texttt{counter++} safe. As a preview I also tried that idea with a mutex (\texttt{fire-mutex.c}). Everything was run in the Debian 13 virtual machine (UTM, 6 CPUs) with \texttt{gcc -Wall -Wextra -pthread}, which gave no warnings. The submitted files are \texttt{fire.c} and \texttt{report.md}; \texttt{fire4.c} and \texttt{fire-mutex.c} are extras.
+
+\shot{1}{fire.c, three runs: thread 2 sometimes sees a non-zero counter, and the final counter is always below 2000000}
+
+\newpage
+\section{Short Theory}
+
+\subsection{Threads Share Memory}
+
+A process has one address space. All its threads live in it, so they share the global variables and the heap, and only the stack and the registers are private to each thread. A change made by one thread is visible to the others immediately, with no copying and no message. That makes communication cheap, but it also means that two threads can touch the same variable at the same time.
+
+\subsection{Why counter++ Is Not One Step}
+
+For the CPU, \texttt{counter++} is three steps: \textbf{load} the value from memory into a register, \textbf{add} 1 in the register, \textbf{store} the register back to memory. The scheduler (or another CPU) can switch between the threads between any two of these steps. This is a \emph{race condition}: the result depends on the exact timing of the threads.
+
+\begin{lstlisting}[style=terminal,caption={Two threads interleaved: one increment is lost}]
+thread 1: load counter  -> r = 500
+thread 2: load counter  -> r = 500      (thread 1 has not stored yet)
+thread 1: add, store    -> counter = 501
+thread 2: add, store    -> counter = 501   (should be 502)
+\end{lstlisting}
+
+\newpage
+\section{Part 1. Shared and Racing}
+
+\begin{lstlisting}[style=code,caption={fire.c}]
+/* fire.c - two threads of one process share the same memory.
+ * Both add to the same counter, a million times each, WITHOUT a lock.
+ * Build: gcc -Wall -Wextra -pthread -o fire fire.c   Run: ./fire
+ */
+#include <stdio.h>
+#include <pthread.h>
+
+#define N 1000000
+
+long counter = 0;               /* one variable, shared by both threads */
+
+void *work(void *arg) {
+    long id = (long)arg;
+    printf("thread %ld sees counter = %ld\n", id, counter);
+    for (int i = 0; i < N; i++)
+        counter++;              /* NOT atomic: read, add, write */
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&a, NULL, work, (void *)1);
+    pthread_create(&b, NULL, work, (void *)2);
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("expected: %d\n", 2 * N);
+    printf("counter: %ld (lost updates: the race)\n", counter);
+    return 0;
+}
+\end{lstlisting}
+
+Build and run, three times:
+
+\begin{lstlisting}[style=terminal,caption={Build and three runs of fire}]
+$ nproc
+6
+$ gcc -Wall -Wextra -pthread -o fire fire.c
+$ ./fire
+thread 2 sees counter = 0
+thread 1 sees counter = 0
+expected: 2000000
+counter: 1142193 (lost updates: the race)
+$ ./fire
+thread 2 sees counter = 0
+thread 1 sees counter = 0
+expected: 2000000
+counter: 1043569 (lost updates: the race)
+$ ./fire
+thread 1 sees counter = 0
+thread 2 sees counter = 22360
+expected: 2000000
+counter: 1034121 (lost updates: the race)
+\end{lstlisting}
+
+The compiler gave no warnings. The three results (1142193, 1043569 and 1034121) are all different and all well below 2000000, so about 43\% to 48\% of the increments were lost (Figure~\ref{fig:sc-1}). In the third run thread 2 printed a non-zero counter at the start, exactly as in the expected output of the handout.
+
+To see how stable this is, I ran \texttt{fire} eight more times in a loop:
+
+\begin{lstlisting}[style=terminal,caption={Eight more runs}]
+$ for i in 1 2 3 4 5 6 7 8; do ./fire | tail -1; done
+counter: 1042856 (lost updates: the race)
+counter: 1999435 (lost updates: the race)
+counter: 1024384 (lost updates: the race)
+counter: 1048704 (lost updates: the race)
+counter: 1084362 (lost updates: the race)
+counter: 1347167 (lost updates: the race)
+counter: 1017199 (lost updates: the race)
+counter: 1026745 (lost updates: the race)
+\end{lstlisting}
+
+\shot{4}{Eight more runs of fire: no two numbers are equal}
+
+Every run lost updates. One run (1999435) lost only 565: the two threads barely overlapped. (In a separate check of 20 consecutive runs, all lost updates, between about 1.0 and 1.13 million of 2 million. In my first try, two runs gave exactly 2000000: in one of them thread 2 saw \texttt{counter = 1000000} at its start, which means thread 1 had already finished before thread 2 began, so nothing overlapped; in the other (thread 2 saw 445465) I did not find out why no update was lost, probably because the virtual CPUs ran the threads one after the other for most of the time. The race needs the threads to really run at the same time.) The line \texttt{lost updates: the race} is printed by the program always, even if the result happens to be correct.
+
+\qa{Observe 1}{Thread 2 prints a non-zero counter at the start. What does that prove about the memory of the two threads?}
+In the third run thread 2 printed \texttt{counter = 22360} before it had added anything: that number was written by thread 1. So both threads read and write the \textbf{same variable at the same address}: the threads of one process share the whole memory (globals and heap), and a change by one is visible to the other at once, with no copy and no message. (In the other two runs both threads printed 0 only because thread 2 started before thread 1 had added anything.)
+
+\qa{Observe 2}{Why is the final counter less than 2000000, and different each run? Explain with the three steps of counter++.}
+\texttt{counter++} is three steps: \textbf{(1) load} \texttt{counter} into a register, \textbf{(2) add} 1 in the register, \textbf{(3) store} the register back. If both threads load the same old value before either stores (the example in Section 1), both store the same new value, and two increments produce only one: an update is lost. This happens at random moments, depending on when the scheduler runs each thread on each CPU, so the number of lost updates is different at every run. The total can never be above 2000000, because an increment can be overwritten but never created.
+
+\newpage
+\section{Part 2. Make It Worse, Then Think}
+
+\begin{lstlisting}[style=code,caption={fire4.c (only the thread count and the report line differ from fire.c)}]
+/* fire4.c - Part 2: the same race with FOUR threads (still no lock).
+ * Build: gcc -Wall -Wextra -pthread -o fire4 fire4.c   Run: ./fire4
+ */
+#include <stdio.h>
+#include <pthread.h>
+
+#define N 1000000
+#define NTHREADS 4
+
+long counter = 0;               /* one variable, shared by all four threads */
+
+void *work(void *arg) {
+    long id = (long)arg;
+    printf("thread %ld sees counter = %ld\n", id, counter);
+    for (int i = 0; i < N; i++)
+        counter++;              /* NOT atomic: read, add, write */
+    return NULL;
+}
+
+int main(void) {
+    pthread_t t[NTHREADS];
+    for (long i = 0; i < NTHREADS; i++)
+        pthread_create(&t[i], NULL, work, (void *)(i + 1));
+    for (int i = 0; i < NTHREADS; i++)
+        pthread_join(t[i], NULL);
+    printf("expected: %d\n", NTHREADS * N);
+    printf("counter: %ld (lost updates: %ld)\n", counter,
+           (long)NTHREADS * N - counter);
+    return 0;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminal,caption={Four threads, three runs}]
+$ gcc -Wall -Wextra -pthread -o fire4 fire4.c
+$ ./fire4
+thread 1 sees counter = 0
+thread 2 sees counter = 0
+thread 3 sees counter = 70397
+thread 4 sees counter = 148888
+expected: 4000000
+counter: 2049830 (lost updates: 1950170)
+$ ./fire4
+thread 2 sees counter = 0
+thread 4 sees counter = 10612
+thread 1 sees counter = 13714
+thread 3 sees counter = 17857
+expected: 4000000
+counter: 1831058 (lost updates: 2168942)
+$ ./fire4
+thread 1 sees counter = 0
+thread 2 sees counter = 0
+thread 4 sees counter = 0
+thread 3 sees counter = 0
+expected: 4000000
+counter: 1704524 (lost updates: 2295476)
+\end{lstlisting}
+
+\shot{2}{fire4: four threads lose even more}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Program & Run & Expected & Counter & Lost (share) \\
+\midrule
+fire (2 threads)  & 1 & 2000000 & 1142193 & 857807 (43\%) \\
+fire (2 threads)  & 2 & 2000000 & 1043569 & 956431 (48\%) \\
+fire (2 threads)  & 3 & 2000000 & 1034121 & 965879 (48\%) \\
+fire4 (4 threads) & 1 & 4000000 & 2049830 & 1950170 (49\%) \\
+fire4 (4 threads) & 2 & 4000000 & 1831058 & 2168942 (54\%) \\
+fire4 (4 threads) & 3 & 4000000 & 1704524 & 2295476 (57\%) \\
+\bottomrule
+\end{tabular}
+\caption{Lost updates with two and with four threads}
+\end{table}
+
+\textbf{Does the loss get bigger?} Yes. In absolute numbers, 1.95 to 2.30 million updates are lost with four threads against 0.86 to 0.97 million with two, and also the share grows, from 43--48\% to 49--57\%: with more threads touching the same variable there are more overlapping load-add-store sequences, so more increments are overwritten.
+
+\textbf{A fix on paper.} Only one thread at a time may do the three steps; the others must wait. Pseudocode:
+
+\begin{lstlisting}[style=terminal,caption={The idea on paper}]
+lock(L)            // only one thread gets in, the others wait here
+    counter++      // load, add, store: now a critical section
+unlock(L)          // let the next thread in
+\end{lstlisting}
+
+As a preview, \texttt{fire-mutex.c} does exactly this with a \texttt{pthread\_mutex\_t}. It is not required by the lab, and building the lock myself is next week's work.
+
+\begin{lstlisting}[style=code,caption={fire-mutex.c (preview)}]
+/* fire-mutex.c - PREVIEW of next week's idea (not required by the lab):
+ * the same four threads, but the read-add-write is done while holding a lock,
+ * so only one thread at a time can be inside it.
+ * Build: gcc -Wall -Wextra -pthread -o fire-mutex fire-mutex.c
+ */
+#include <stdio.h>
+#include <pthread.h>
+
+#define N 1000000
+#define NTHREADS 4
+
+long counter = 0;
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+void *work(void *arg) {
+    (void)arg;
+    for (int i = 0; i < N; i++) {
+        pthread_mutex_lock(&lock);
+        counter++;              /* now a critical section */
+        pthread_mutex_unlock(&lock);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t t[NTHREADS];
+    for (long i = 0; i < NTHREADS; i++)
+        pthread_create(&t[i], NULL, work, (void *)(i + 1));
+    for (int i = 0; i < NTHREADS; i++)
+        pthread_join(t[i], NULL);
+    printf("expected: %d\n", NTHREADS * N);
+    printf("counter: %ld (no lost updates)\n", counter);
+    return 0;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminal,caption={fire-mutex, two runs}]
+$ gcc -Wall -Wextra -pthread -o fire-mutex fire-mutex.c
+$ ./fire-mutex
+expected: 4000000
+counter: 4000000 (no lost updates)
+$ ./fire-mutex
+expected: 4000000
+counter: 4000000 (no lost updates)
+\end{lstlisting}
+
+\shot{3}{fire-mutex: with the lock the four threads give exactly 4000000}
+
+\qa{Observe 3}{In one sentence: what single idea would stop the lost updates?}
+\textbf{Mutual exclusion}: make the three steps of \texttt{counter++} a critical section protected by a lock, so only one thread at a time can load-add-store the counter and the others wait.
+
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+In this laboratory work I saw that threads of one process share memory: thread 2 printed a counter value written by thread 1. I also saw the price: with no lock, two threads adding a million times each ended with only about 1.03 to 1.14 million instead of 2 million, and the result was different at every run, because \texttt{counter++} is really a load, an add and a store that the threads interleave. With four threads the loss was bigger, 49\% to 57\% of the increments against 43\% to 48\% with two. The single idea that stops it is mutual exclusion: a lock around the three steps. The preview with a mutex gave exactly 4000000, and next week I will build such a lock myself.
+
+\end{document}

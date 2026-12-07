@@ -1,0 +1,541 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[left=2cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=4pt}
+
+\definecolor{codebackground}{HTML}{F7F7F7}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{terminalgreen}{HTML}{166534}
+\definecolor{terminalbackground}{HTML}{F3F8F4}
+\definecolor{headingblue}{HTML}{1E3A5F}
+\definecolor{commentgrey}{HTML}{6B7280}
+\definecolor{stringred}{HTML}{9F1239}
+
+\titleformat{\section}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {\thesection}{0.8em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Operating Systems}}
+\fancyhead[R]{\small Laboratory Work No. 18}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\lstdefinestyle{code}{
+  language=C,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  keywordstyle=\color{headingblue}\bfseries,
+  commentstyle=\color{commentgrey}\itshape,
+  stringstyle=\color{stringred},
+  backgroundcolor=\color{codebackground},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=left,
+  numberstyle=\tiny\color{commentgrey},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  xleftmargin=0.6cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+\lstdefinestyle{terminal}{
+  language={},
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{terminalbackground},
+  frame=single,
+  rulecolor=\color{terminalgreen},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=8,
+  xleftmargin=0.25cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  captionpos=b
+}
+
+% \shot{n}{caption} -- includes screenshots/sc-n.png (or sc-n.png next to this file)
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{screenshots/sc-#1.png}
+      {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{screenshots/sc-#1}}
+      {\IfFileExists{sc-#1.png}
+        {\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{sc-#1}}
+        {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\color{red}\bfseries missing sc-#1.png}}}}
+    \caption{#2}
+    \label{fig:sc-#1}
+  \end{figure}}
+
+% \val{...} -- a value that must match the screenshots (now plain text).
+\newcommand{\val}[1]{#1}
+
+% \qa{number}{question} -- the answer follows as a normal paragraph
+\newcommand{\qa}[2]{%
+  \par\needspace{5\baselineskip}\medskip
+  \noindent\textbf{#1.~#2}\par\smallskip\noindent}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \IfFileExists{LOGO_UTM.png}{\includegraphics[width=3.4cm]{LOGO_UTM.png}\par}{}
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{14}{17}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Sergiu Gherasim, FAF-242\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{36}{40}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{20}{24}\selectfont Laboratory Work No. 18\par}
+    {\bfseries\itshape\fontsize{20}{24}\selectfont Operating Systems\par}
+
+    \vspace{1cm}
+    {\fontsize{20}{25}\selectfont Topic: A User-Level Thread Switch (xv6)\par}
+    \vspace{0.2cm}
+    {\fontsize{15}{19}\selectfont Threads switched by saving and restoring registers, with no kernel change\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{15}{18}\selectfont Checked by:}\par
+    \textbf{Patricia Rei\c{t}man}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{14}{17}\selectfont Chi\c{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+In this laboratory work I build a tiny thread library \emph{in user space}: threads are created and switched by saving and restoring registers, exactly as the kernel does in \texttt{swtch}, but entirely in my own code and with no change in the kernel. Three threads (\texttt{thread\_a}, \texttt{thread\_b}, \texttt{thread\_c}) take turns by calling \texttt{thread\_yield}, each printing a counter from 0 to 99.
+
+Three small edits were needed: \texttt{user/uthread.c} (the \texttt{struct context}, the switch call in \texttt{thread\_schedule}, the two lines of \texttt{thread\_create}, and the threads \texttt{thread\_b} and \texttt{thread\_c}), \texttt{user/uthread\_switch.S} (the assembly \texttt{thread\_switch}) and the \texttt{Makefile} (\texttt{\_uthread} in \texttt{UPROGS} and one rule). I worked in \texttt{\textasciitilde/xv6-riscv} in the Debian 13 virtual machine (UTM), with \texttt{make qemu}. The submitted files are \texttt{uthread.c}, \texttt{uthread\_switch.S}, the \texttt{Makefile} changes and \texttt{notes.txt}.
+
+\shot{2}{uthread: the three threads finish, and the scheduler reports that no thread is runnable}
+
+\newpage
+\section{Short Theory}
+
+\subsection{What a Thread Needs to Be Resumed}
+
+A thread that is stopped must be started again exactly where it stopped. For that we keep its \emph{context}: the registers that the C calling convention of RISC-V requires a function to preserve, because the compiler assumes they survive a call: \texttt{ra} (the return address), \texttt{sp} (the stack pointer) and \texttt{s0}--\texttt{s11}. That makes 14 registers of 8 bytes, 112 bytes. The other registers (\texttt{a0}--\texttt{a7}, \texttt{t0}--\texttt{t6}) are caller-saved: the compiler already treats them as destroyed by any call, and \texttt{thread\_switch} is called like a normal function, so it does not need to save them. The program counter is not saved separately: it is in \texttt{ra}.
+
+\subsection{The Switch}
+
+\texttt{thread\_switch(old, new)} stores the 14 registers into \texttt{old} (register \texttt{a0}), loads them from \texttt{new} (register \texttt{a1}) and executes \texttt{ret}. As \texttt{ret} jumps to the address in \texttt{ra}, and \texttt{ra} was just loaded from the other thread, execution continues in the other thread, on its own stack.
+
+\subsection{A New Thread}
+
+A thread that never ran has no saved context, so \texttt{thread\_create} makes one: \texttt{ra} is the function and \texttt{sp} is the top of the thread's own stack (the stack grows down, so the top is \texttt{stack + STACK\_SIZE}). The very first switch to it ``returns'' into the function.
+
+\newpage
+\section{Part 1. The Switch}
+
+\subsection{user/uthread.c}
+
+The three TODO places of the skeleton were filled in this way:
+\begin{itemize}
+  \item \texttt{struct context}: the 14 fields \texttt{ra}, \texttt{sp}, \texttt{s0}, \ldots, \texttt{s11}, each \texttt{uint64}, in this order, so the offsets are 0, 8, 16, \ldots, 104 (the same order as in the assembly).
+  \item \texttt{thread\_schedule}: mark \texttt{next\_thread} as \texttt{RUNNING}, remember the old thread in a local variable, make \texttt{next\_thread} the \texttt{current\_thread}, then \texttt{thread\_switch(\&old->ctx, \&next\_thread->ctx)}. The old thread continues from this line when someone switches back to it.
+  \item \texttt{thread\_create}: \texttt{t->ctx.ra = (uint64)func} and \texttt{t->ctx.sp = (uint64)t->stack + STACK\_SIZE}.
+\end{itemize}
+\texttt{thread\_b} and \texttt{thread\_c} are copies of \texttt{thread\_a} with the letters and the started flags changed (b waits for a and c, c waits for a and b).
+
+\begin{lstlisting}[style=code,caption={user/uthread.c}]
+#include "kernel/types.h"
+#include "user/user.h"
+
+/* Possible states of a thread: */
+#define FREE        0x0
+#define RUNNING     0x1
+#define RUNNABLE    0x2
+
+#define STACK_SIZE  8192
+#define MAX_THREAD  4
+
+/* the registers a thread must keep across a switch (callee-saved) */
+struct context {
+  uint64 ra;
+  uint64 sp;
+
+  // callee-saved
+  uint64 s0;
+  uint64 s1;
+  uint64 s2;
+  uint64 s3;
+  uint64 s4;
+  uint64 s5;
+  uint64 s6;
+  uint64 s7;
+  uint64 s8;
+  uint64 s9;
+  uint64 s10;
+  uint64 s11;
+};
+
+struct thread {
+  struct context ctx;        /* saved registers */
+  char stack[STACK_SIZE] __attribute__((aligned(16))); /* the thread's own stack */
+  int state;                 /* FREE, RUNNING, RUNNABLE */
+};
+struct thread all_thread[MAX_THREAD];
+struct thread *current_thread;
+extern void thread_switch(struct context *old, struct context *new);
+
+void
+thread_init(void)
+{
+  /* main() is thread 0: it will run first */
+  current_thread = &all_thread[0];
+  current_thread->state = RUNNING;
+}
+
+void
+thread_schedule(void)
+{
+  struct thread *t, *next_thread;
+
+  /* find another runnable thread, round robin */
+  next_thread = 0;
+  t = current_thread + 1;
+  for(int i = 0; i < MAX_THREAD; i++){
+    if(t >= all_thread + MAX_THREAD)
+      t = all_thread;
+    if(t->state == RUNNABLE) {
+      next_thread = t;
+      break;
+    }
+    t = t + 1;
+  }
+
+  if (next_thread == 0) {
+    printf("thread_schedule: no runnable threads\n");
+    exit(-1);
+  }
+
+  if (current_thread != next_thread) {         /* switch threads?  */
+    struct thread *old = current_thread;       /* remember the old thread */
+    next_thread->state = RUNNING;              /* mark next_thread RUNNING */
+    current_thread = next_thread;              /* make it the current one */
+    thread_switch(&old->ctx, &next_thread->ctx); /* save old, load next */
+  }
+}
+
+void
+thread_create(void (*func)())
+{
+  struct thread *t;
+
+  for (t = all_thread; t < all_thread + MAX_THREAD; t++) {
+    if (t->state == FREE) break;
+  }
+  t->state = RUNNABLE;
+  /* the first switch "returns" into func, on the thread's own stack */
+  t->ctx.ra = (uint64)func;                    /* ret jumps to func */
+  t->ctx.sp = (uint64)t->stack + STACK_SIZE;   /* top of the stack (it grows down) */
+}
+
+void
+thread_yield(void)
+{
+  current_thread->state = RUNNABLE;
+  thread_schedule();
+}
+
+volatile int a_started, b_started, c_started;
+volatile int a_n, b_n, c_n;
+
+void
+thread_a(void)
+{
+  int i;
+  printf("thread_a started\n");
+  a_started = 1;
+  while(b_started == 0 || c_started == 0)
+    thread_yield();
+
+  for (i = 0; i < 100; i++) {
+    printf("thread_a %d\n", i);
+    a_n += 1;
+    thread_yield();
+  }
+  printf("thread_a: exit after %d\n", a_n);
+
+  current_thread->state = FREE;
+  thread_schedule();
+}
+
+void
+thread_b(void)
+{
+  int i;
+  printf("thread_b started\n");
+  b_started = 1;
+  while(a_started == 0 || c_started == 0)
+    thread_yield();
+
+  for (i = 0; i < 100; i++) {
+    printf("thread_b %d\n", i);
+    b_n += 1;
+    thread_yield();
+  }
+  printf("thread_b: exit after %d\n", b_n);
+
+  current_thread->state = FREE;
+  thread_schedule();
+}
+
+void
+thread_c(void)
+{
+  int i;
+  printf("thread_c started\n");
+  c_started = 1;
+  while(a_started == 0 || b_started == 0)
+    thread_yield();
+
+  for (i = 0; i < 100; i++) {
+    printf("thread_c %d\n", i);
+    c_n += 1;
+    thread_yield();
+  }
+  printf("thread_c: exit after %d\n", c_n);
+
+  current_thread->state = FREE;
+  thread_schedule();
+}
+
+int
+main(int argc, char *argv[])
+{
+  a_started = b_started = c_started = 0;
+  a_n = b_n = c_n = 0;
+  thread_init();
+  thread_create(thread_a);
+  thread_create(thread_b);
+  thread_create(thread_c);
+  current_thread->state = FREE;   /* main is done: only a, b, c remain */
+  thread_schedule();
+  exit(0);
+}
+\end{lstlisting}
+
+\subsection{user/uthread\_switch.S}
+
+\begin{lstlisting}[style=code,caption={user/uthread\_switch.S}]
+# user/uthread_switch.S
+# void thread_switch(struct context *old, struct context *new);
+# Save the callee-saved registers in old (a0), load them from new (a1).
+# Same shape as the kernel's swtch.S.
+
+    .text
+
+    .globl thread_switch
+thread_switch:
+    sd ra, 0(a0)
+    sd sp, 8(a0)
+    sd s0, 16(a0)
+    sd s1, 24(a0)
+    sd s2, 32(a0)
+    sd s3, 40(a0)
+    sd s4, 48(a0)
+    sd s5, 56(a0)
+    sd s6, 64(a0)
+    sd s7, 72(a0)
+    sd s8, 80(a0)
+    sd s9, 88(a0)
+    sd s10, 96(a0)
+    sd s11, 104(a0)
+
+    ld ra, 0(a1)
+    ld sp, 8(a1)
+    ld s0, 16(a1)
+    ld s1, 24(a1)
+    ld s2, 32(a1)
+    ld s3, 40(a1)
+    ld s4, 48(a1)
+    ld s5, 56(a1)
+    ld s6, 64(a1)
+    ld s7, 72(a1)
+    ld s8, 80(a1)
+    ld s9, 88(a1)
+    ld s10, 96(a1)
+    ld s11, 104(a1)
+
+    ret    # return into the next thread (jumps to the ra just loaded)
+\end{lstlisting}
+
+\subsection{Makefile}
+
+\begin{lstlisting}[style=terminal,caption={Makefile changes}]
+UPROGS (after $U/_find\):
+	$U/_uthread\
+
+End of Makefile:
+$U/_uthread: $U/uthread.o $U/uthread_switch.o $(ULIB) $U/user.ld
+	$(LD) $(LDFLAGS) -T $U/user.ld -o $U/_uthread $U/uthread.o $U/uthread_switch.o $(ULIB)
+	$(OBJDUMP) -S $U/_uthread > $U/uthread.asm
+\end{lstlisting}
+
+The build, from a clean state (object files removed), compiles \texttt{uthread.c} with the xv6 flags (including \texttt{-Wall -Werror}, so there are no warnings), assembles the \texttt{.S} file, links them into \texttt{user/\_uthread} and writes the disassembly:
+
+\begin{lstlisting}[style=terminal,caption={Build of user/\_uthread}]
+$ grep -n uthread Makefile
+161:	$U/_uthread\
+215:$U/_uthread: $U/uthread.o $U/uthread_switch.o $(ULIB) $U/user.ld
+216:	$(LD) $(LDFLAGS) -T $U/user.ld -o $U/_uthread $U/uthread.o ...
+217:	$(OBJDUMP) -S $U/_uthread > $U/uthread.asm
+$ rm -f user/_uthread user/uthread.o user/uthread_switch.o
+$ make user/_uthread
+riscv64-unknown-elf-gcc -Wall -Werror ... -c -o user/uthread.o user/uthread.c
+riscv64-unknown-elf-gcc    -c -o user/uthread_switch.o user/uthread_switch.S
+riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_uthread ...
+riscv64-unknown-elf-objdump -S user/_uthread > user/uthread.asm
+$ ls -l user/_uthread
+-rwxrwxr-x 1 sergiu sergiu 41248 Dec  7 06:40 user/_uthread
+\end{lstlisting}
+
+\shot{1}{Build of uthread from a clean state: no errors, no warnings}
+
+To check the assembly, I counted the instructions and disassembled the linked program:
+
+\begin{lstlisting}[style=terminal,caption={thread\_switch in the binary (shortened)}]
+$ grep -c "^[[:space:]]*sd " user/uthread_switch.S
+14
+$ grep -c "^[[:space:]]*ld " user/uthread_switch.S
+14
+$ riscv64-unknown-elf-objdump -d user/_uthread | grep -A33 "<thread_switch>:"
+00000000000003b2 <thread_switch>:
+ 3b2:   sd  ra,0(a0)       3e6:   ld  ra,0(a1)
+ 3b6:   sd  sp,8(a0)       3ea:   ld  sp,8(a1)
+ 3ba:   sd  s0,16(a0)      3ee:   ld  s0,16(a1)
+ ...                       ...
+ 3e2:   sd  s11,104(a0)    416:   ld  s11,104(a1)
+                           41a:   ret
+\end{lstlisting}
+
+\shot{4}{thread\_switch in the linked binary: 14 stores, 14 loads, then ret}
+
+\newpage
+\section{Part 2. Run It}
+
+\begin{lstlisting}[style=terminal,caption={Beginning of the output of uthread}]
+$ uthread
+thread_a started
+thread_b started
+thread_c started
+thread_c 0
+thread_a 0
+thread_b 0
+thread_c 1
+thread_a 1
+thread_b 1
+thread_c 2
+thread_a 2
+thread_b 2
+thread_c 3
+...
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminal,caption={End of the output of uthread}]
+thread_c 98
+thread_a 98
+thread_b 98
+thread_c 99
+thread_a 99
+thread_b 99
+thread_c: exit after 100
+thread_a: exit after 100
+thread_b: exit after 100
+thread_schedule: no runnable threads
+\end{lstlisting}
+
+The result is the expected one (Figure~\ref{fig:sc-2}): the three threads start, then take turns in the order \texttt{c, a, b}, each counting from 0 to 99. The order comes from the round robin: \texttt{main} (thread 0) marks itself \texttt{FREE} and calls \texttt{thread\_schedule}, so \texttt{a} runs first, prints \texttt{started} and yields because \texttt{b} and \texttt{c} have not started; then \texttt{b} does the same, and \texttt{c}, the last one to start, is the first to find both other flags set, so it is the first to print a counter, followed by \texttt{a} and \texttt{b}. At the end every thread prints \texttt{exit after 100}, marks itself \texttt{FREE} and calls \texttt{thread\_schedule}, which, with no runnable thread left, prints \texttt{thread\_schedule: no runnable threads} and exits. The message is not an error: it is the normal end of the program.
+
+For the beginning of the output, which scrolls off the screen, I ran \texttt{make qemu} once more with its output saved to a file and showed the first 36 lines (Figure~\ref{fig:sc-3}). The file has exactly 300 lines of the form \texttt{thread\_x N}, 100 for each thread, as \texttt{grep -c} counted.
+
+\shot{3}{The beginning of the output (saved to a file) and the count: 300 counter lines}
+
+\qa{Observe}{What exactly does thread\_switch save and load? Why is ra the register that makes execution continue in the other thread?}
+\texttt{thread\_switch(old, new)} saves into \texttt{*old} (\texttt{a0}) and loads from \texttt{*new} (\texttt{a1}) exactly 14 registers of 8 bytes: \texttt{ra}, \texttt{sp} and the callee-saved \texttt{s0}--\texttt{s11}. These are the registers a function must preserve, so they are all that is needed to resume a thread: the stack pointer (every thread has its own 8192-byte stack), the callee-saved variables, and the place where the thread goes on. The caller-saved registers need no saving, because \texttt{thread\_switch} is called like a normal function and the compiler already assumes any call destroys them. The \texttt{pc} is not saved separately: it is in \texttt{ra}.
+
+\texttt{ra} is the return address, and the last instruction, \texttt{ret}, means ``jump to the address in \texttt{ra}''. When \texttt{thread\_switch} has loaded the \emph{new} thread's \texttt{ra}, \texttt{ret} does not return to the caller of the old thread: it jumps to where the new thread stopped (the line after its own call to \texttt{thread\_switch}, in \texttt{thread\_schedule}), and since \texttt{sp} was loaded just before, it runs on the new thread's stack. For a thread that has never run, \texttt{thread\_create} put \texttt{ra} = the thread function and \texttt{sp} = the top of its stack, so the first ``return'' starts the function.
+
+\newpage
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+I built a user-level thread switch for xv6 with no change in the kernel: a \texttt{struct context} with the 14 registers \texttt{ra}, \texttt{sp}, \texttt{s0}--\texttt{s11}, the assembly \texttt{thread\_switch} shaped like the kernel's \texttt{swtch} (14 \texttt{sd}, 14 \texttt{ld}, \texttt{ret}), \texttt{thread\_create} that sets \texttt{ra} to the function and \texttt{sp} to the top of the thread's stack, and the switch call in \texttt{thread\_schedule}. \texttt{uthread} ran as in the handout: three threads taking turns in the order c, a, b up to 99, the three \texttt{exit after 100} lines, and the final \texttt{no runnable threads}.
+
+The main idea is that a context switch is only ``save the callee-saved registers, load the other ones, \texttt{ret}'': changing \texttt{sp} changes the stack, and changing \texttt{ra} changes where the code continues. The kernel does the same in \texttt{swtch} to switch between processes. The difference is that these threads are \emph{cooperative}: nothing switches them unless they call \texttt{thread\_yield}.
+
+\end{document}
